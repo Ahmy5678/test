@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Librăria Derry — Cărți de Stephen King</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="logo" href="#/">
+        <span class="logo__mark" aria-hidden="true">D</span>
+        <span>Librăria <strong>Derry</strong></span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#/">Catalog</a>
+        <a href="#/?gen=Horror">Horror</a>
+        <a href="#/?gen=Thriller">Thriller</a>
+        <a href="#/?gen=Fantasy">Fantasy</a>
+      </nav>
+      <form class="search" id="search-form" role="search">
+        <input type="search" id="search" placeholder="Caută o carte…" aria-label="Caută o carte">
+      </form>
+      <button class="cart-btn" id="cart-open" type="button" aria-label="Deschide coșul">
+        Coș <span class="badge" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap" id="app" tabindex="-1"></main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawer-title">
+    <div class="drawer__panel" role="dialog" aria-modal="true">
+      <div class="drawer__head">
+        <h2 id="drawer-title">Coșul tău</h2>
+        <button class="icon-btn" id="cart-close" type="button" aria-label="Închide coșul">×</button>
+      </div>
+      <div class="drawer__body" id="cart-items"></div>
+      <div class="drawer__foot">
+        <div class="total"><span>Total</span><strong id="cart-total">0,00 lei</strong></div>
+        <button class="btn btn--primary btn--block" id="checkout" type="button">Finalizează comanda</button>
+        <p class="muted small" id="checkout-msg" role="status"></p>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div>
+        <strong>Librăria Derry</strong>
+        <p class="muted small">Magazin demonstrativ. Prețurile și stocurile sunt fictive și nu se procesează plăți.</p>
+      </div>
+      <div class="muted small">Stephen King este autorul cărților prezentate. Acest site nu este afiliat autorului sau editurilor.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
