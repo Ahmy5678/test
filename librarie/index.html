@@ -4,20 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Librăria Derry — Cărți de Stephen King</title>
+  <meta name="claude:search" content="Magazin online demonstrativ cu romane de Stephen King, în limba română. Poți răsfoi catalogul, filtra după gen, căuta și sorta, deschide pagina unei cărți cu galerie, preț și recenzii, și adăuga cărți într-un coș cu comandă simulată. Aspect de magazin modern cu antet închis la culoare, accent portocaliu și coperți desenate. Librărie, e-shop, horror.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar__inner">
-      <a class="logo" href="#/">
+      <a class="logo" href="#" data-gen="">
         <span class="logo__mark" aria-hidden="true">D</span>
         <span>Librăria <strong>Derry</strong></span>
       </a>
       <nav class="nav" aria-label="Principal">
-        <a href="#/">Catalog</a>
-        <a href="#/?gen=Horror">Horror</a>
-        <a href="#/?gen=Thriller">Thriller</a>
-        <a href="#/?gen=Fantasy">Fantasy</a>
+        <a href="#" data-gen="">Catalog</a>
+        <a href="#" data-gen="Horror">Horror</a>
+        <a href="#" data-gen="Thriller">Thriller</a>
+        <a href="#" data-gen="Fantasy">Fantasy</a>
       </nav>
       <form class="search" id="search-form" role="search">
         <input type="search" id="search" placeholder="Caută o carte…" aria-label="Caută o carte">

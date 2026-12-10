@@ -87,9 +87,9 @@
       box.innerHTML = ids.map((id) => {
         const b = byId[id], q = cart[id];
         return `<div class="line">
-          <a href="#/carte/${b.id}" class="line__cover">${cover(b, "front", "cover--xs")}</a>
+          <a href="#${b.id}" class="line__cover">${cover(b, "front", "cover--xs")}</a>
           <div class="line__info">
-            <a href="#/carte/${b.id}"><strong>${esc(b.title)}</strong></a>
+            <a href="#${b.id}"><strong>${esc(b.title)}</strong></a>
             <span class="muted small">${money(b.price)} / buc.</span>
             <div class="qty">
               <button type="button" data-qty="${b.id}" data-d="-1" aria-label="Scade cantitatea">−</button>
@@ -115,7 +115,7 @@
 
   // ---------- pagini ----------
   function card(b) {
-    return `<a class="card" href="#/carte/${b.id}">
+    return `<a class="card" href="#${b.id}">
       <div class="card__media">${cover(b)}${b.stock === 0 ? `<span class="pill pill--out">Stoc epuizat</span>` : ""}</div>
       <div class="card__body">
         <h3>${esc(b.title)}</h3>
@@ -129,10 +129,12 @@
     </a>`;
   }
 
-  function catalogPage(params) {
-    const gen = params.get("gen") || "";
-    const q = (params.get("q") || "").trim().toLowerCase();
-    const sort = params.get("sort") || "popular";
+  // Filtrele catalogului stau în pagină; adresa poartă doar #id-ul cărții.
+  const filters = { gen: "", q: "", sort: "popular" };
+
+  function catalogPage() {
+    const { gen, sort } = filters;
+    const q = filters.q.trim().toLowerCase();
     let list = BOOKS.filter((b) =>
       (!gen || b.genre.includes(gen)) &&
       (!q || [b.title, b.original, b.genre, ...b.tags].join(" ").toLowerCase().includes(q)));
@@ -146,7 +148,6 @@
     list = list.slice().sort(sorters[sort] || sorters.popular);
 
     const genres = ["", "Horror", "Thriller", "Fantasy", "Dramă", "SF"];
-    const link = (g) => { const p = new URLSearchParams(params); g ? p.set("gen", g) : p.delete("gen"); const s = p.toString(); return "#/" + (s ? "?" + s : ""); };
 
     document.title = "Librăria Derry — Cărți de Stephen King";
     app.innerHTML = `
@@ -158,7 +159,7 @@
       </section>
       <div class="toolbar">
         <div class="chips">
-          ${genres.map((g) => `<a class="chip ${g === gen ? "active" : ""}" href="${link(g)}">${g || "Toate"}</a>`).join("")}
+          ${genres.map((g) => `<a class="chip ${g === gen ? "active" : ""}" href="#" data-gen="${g}">${g || "Toate"}</a>`).join("")}
         </div>
         <label class="sort">Sortează:
           <select id="sort">
@@ -176,9 +177,8 @@
     const sel = document.getElementById("sort");
     sel.value = sorters[sort] ? sort : "popular";
     sel.addEventListener("change", () => {
-      const p = new URLSearchParams(params);
-      p.set("sort", sel.value);
-      location.hash = "#/?" + p.toString();
+      filters.sort = sel.value;
+      catalogPage();
     });
   }
 
@@ -204,7 +204,7 @@
   function detailPage(id) {
     const b = byId[id];
     if (!b) {
-      app.innerHTML = `<div class="empty"><h1>Cartea nu a fost găsită</h1><a class="btn" href="#/">Înapoi la catalog</a></div>`;
+      app.innerHTML = `<div class="empty"><h1>Cartea nu a fost găsită</h1><a class="btn" href="#" data-gen="">Înapoi la catalog</a></div>`;
       return;
     }
     document.title = `${b.title} — Librăria Derry`;
@@ -215,7 +215,7 @@
       .slice(0, 4).map((p) => p.x);
 
     app.innerHTML = `
-      <nav class="crumbs" aria-label="Navigare"><a href="#/">Catalog</a> › <a href="#/?gen=${encodeURIComponent(b.genre.split(" ")[0])}">${esc(b.genre)}</a> › <span>${esc(b.title)}</span></nav>
+      <nav class="crumbs" aria-label="Navigare"><a href="#" data-gen="">Catalog</a> › <a href="#" data-gen="${esc(b.genre.split(" ")[0])}">${esc(b.genre)}</a> › <span>${esc(b.title)}</span></nav>
       <section class="product">
         <div class="gallery">
           <div class="gallery__main" id="gallery-main">${cover(b, "front", "cover--lg")}</div>
@@ -247,7 +247,7 @@
               <button class="btn btn--primary btn--big" id="add" type="button">Adaugă în coș</button>
             </div>` : `<button class="btn btn--big btn--block" type="button" disabled>Stoc epuizat</button>`}
           <button class="btn btn--block btn--ghost" id="fav" type="button" aria-pressed="${fav}">${fav ? "♥ Salvată la favorite" : "♡ Salvează la favorite"}</button>
-          <div class="tags">${b.tags.map((t) => `<a class="tag" href="#/?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>
+          <div class="tags">${b.tags.map((t) => `<a class="tag" href="#" data-q="${esc(t)}">#${esc(t)}</a>`).join("")}</div>
         </div>
       </section>
 
@@ -331,22 +331,35 @@
 
   // ---------- rutare ----------
   function route() {
-    const hash = location.hash.replace(/^#/, "") || "/";
-    const [path, query] = hash.split("?");
-    const m = path.match(/^\/carte\/([\w-]+)$/);
-    const params = new URLSearchParams(query || "");
-    document.getElementById("search").value = m ? "" : params.get("q") || "";
-    if (m) detailPage(m[1]);
-    else catalogPage(params);
+    let id = location.hash.replace(/^#/, "");
+    try { id = decodeURIComponent(id); } catch (e) { /* adresă invalidă: o folosim ca atare */ }
+    const onCatalog = !id || id === "catalog";
+    document.getElementById("search").value = onCatalog ? filters.q : "";
+    if (onCatalog) catalogPage();
+    else detailPage(id);
     window.scrollTo(0, 0);
-    document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + hash));
+    document.querySelectorAll(".nav a").forEach((a) =>
+      a.classList.toggle("active", onCatalog && !filters.q && a.dataset.gen === filters.gen));
+  }
+
+  // Schimbă filtrele și arată catalogul (golind #id-ul cărții, dacă există).
+  function showCatalog(changes) {
+    Object.assign(filters, changes);
+    if (location.hash && location.hash !== "#") location.hash = "";
+    else route();
   }
 
   // ---------- evenimente globale ----------
   document.getElementById("search-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const v = document.getElementById("search").value.trim();
-    location.hash = v ? "#/?q=" + encodeURIComponent(v) : "#/";
+    showCatalog({ q: document.getElementById("search").value.trim(), gen: "" });
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-gen], [data-q]");
+    if (!a) return;
+    e.preventDefault();
+    if (a.hasAttribute("data-q")) showCatalog({ q: a.dataset.q, gen: "" });
+    else showCatalog({ gen: a.dataset.gen, q: "" });
   });
   document.getElementById("cart-open").addEventListener("click", () => openDrawer(true));
   document.getElementById("cart-close").addEventListener("click", () => openDrawer(false));
